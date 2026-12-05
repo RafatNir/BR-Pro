@@ -1,97 +1,107 @@
 # BR Pro (Books & Records Professional)
 
-BR Pro is a web application designed to help small and medium-sized enterprises (SMEs) manage business registration records, maintain essential business information, and stay compliant with regulatory requirements.
+A web application for SME business registration, compliance tracking, document
+management, and user authentication. Built with the MERN stack:
 
-The platform aims to simplify administrative processes for both new entrepreneurs and existing businesses by providing a centralized system for tracking registrations, business records, and compliance-related information.
+- **Backend** (`/backend`): Node.js, Express 5, MongoDB Atlas (Mongoose), JWT, bcryptjs, MVC
+- **Frontend** (`/frontend`): React 19 (Vite), React Router, plain CSS
 
-## Version 1 Features
-- User Registration
-- User Login
-- JWT Authentication
-- Authorization Middleware
-- Protected API Routes
-- Business Registration CRUD Operations
-- MongoDB Atlas Integration
-- RESTful API Architecture
-- API Testing using Thunder Client
+## Run it locally
 
-## Technology Stack
+You need Node 20.19+ (or 22+) and a MongoDB Atlas connection string.
 
-### Backend
-- Node.js
-- Express.js
-- MongoDB Atlas
-- Mongoose
+**1. Backend** (http://localhost:3000)
 
-### Security
-- JSON Web Tokens (JWT)
-- bcryptjs Password Hashing
+```bash
+cd backend
+npm install
+cp .env.example .env        # then fill in MONGO_URI and JWT_SECRET
+npm run dev
+```
 
-### Development Tools
-- Visual Studio Code
-- Thunder Client
-- GitHub
+**2. Frontend** (http://localhost:5173), in a second terminal
 
-## Project Structure
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-backend
- ├── config
- ├── controllers
- ├── middleware
- ├── models
- ├── routes
- ├── .env
- ├── server.js
- └── package.json
+In development Vite forwards `/api` requests to the backend, so no extra setup
+is needed. Open http://localhost:5173, create an account and add a registration.
 
-## API Endpoints
-### Authentication
-Method	Endpoint
-POST	/api/users/register
-POST	/api/users/login
+Optional: make a user an admin (admins can list all users and see everyone's records):
 
-Protected routes require:
+```bash
+cd backend
+npm run make-admin -- you@example.com
+```
 
-Authorization: Bearer <JWT_TOKEN>
+## Environment variables
 
-### Business Registrations
-Method	Endpoint
-POST	/api/registrations
-GET	/api/registrations
-GET	/api/registrations/:id
-PUT	/api/registrations/:id
-DELETE	/api/registrations/:id
+| File | Variable | Purpose |
+|---|---|---|
+| `backend/.env` | `MONGO_URI` | MongoDB Atlas connection string |
+| `backend/.env` | `JWT_SECRET` | secret used to sign login tokens |
+| `backend/.env` | `PORT` | server port (default 3000) |
+| `backend/.env` | `CLIENT_URL` | frontend URL(s) allowed by CORS, comma-separated |
+| `frontend/.env` | `VITE_API_URL` | backend URL in production (empty in development) |
 
+## Pages
 
-Current Status
+| Route | Page | Access |
+|---|---|---|
+| `/` | Home: site name, logo, welcome text, your registrations | everyone |
+| `/register` | Sign Up | guests |
+| `/login` | Sign In | guests |
+| `/registrations` | list, add, edit and delete business registrations | signed in |
+| `/profile` | update or delete your account | signed in |
 
--  MongoDB Atlas Connected
+The navigation bar changes with the sign-in state and highlights the current page.
 
-- MVC Architecture Implemented
+## API
 
-- JWT Authentication
+Protected routes need `Authorization: Bearer <token>`.
 
-- Authorization Middleware
+| Method & path | Purpose | Access |
+|---|---|---|
+| `POST /api/users/register` | create an account | public |
+| `POST /api/users/login` | sign in, returns a token | public |
+| `GET /api/users/me` | current user | signed in |
+| `GET /api/users` | list all users | admin |
+| `GET /api/users/:id` | read a user | self or admin |
+| `PUT /api/users/:id` | update name, email, password (role: admin only) | self or admin |
+| `DELETE /api/users/:id` | delete a user and their registrations | self or admin |
+| `POST /api/registrations` | create a registration | signed in |
+| `GET /api/registrations` | list your registrations (admin: all) | signed in |
+| `GET /api/registrations/:id` | read one | owner or admin |
+| `PUT /api/registrations/:id` | update | owner or admin |
+| `DELETE /api/registrations/:id` | delete | owner or admin |
 
-- CRUD Operations
+Status codes: `400` invalid input, `401` missing/invalid token or bad
+credentials, `403` not allowed, `404` not found, `409` email already registered.
 
-- API Testing Completed
+## Project structure
 
-## Future Enhancements
+```
+backend/
+  config/       database connection
+  models/       User, BusinessRegistration
+  controllers/  userController, registrationController
+  routes/       userRoutes, registrationRoutes
+  middleware/   authMiddleware (JWT + role check)
+  scripts/      makeAdmin.js
+  server.js
+frontend/
+  public/       logo
+  src/
+    api/        client.js (all backend calls, attaches the JWT)
+    context/    AuthContext.jsx (who is signed in)
+    components/ Navbar, ProtectedRoute, RegistrationForm
+    pages/      Home, Register, Login, Registrations, Profile, NotFound
+```
 
-Future versions of BR Pro will include:
+## Roadmap
 
-- Accounting and bookkeeping functionality
-- Financial record management
-- Business document management
-- AI-powered compliance reminders
-- Business deadline tracking
-- Tax and payroll support
-- Dashboard and reporting tools
-
-## Author
-
-Rafat Islam (Student ID: 301536762)
-
-COMP229 – Web Application Development
-Centennial College
+Unit and end-to-end tests, cloud deployment, compliance guidance (which CRA
+program accounts a business needs, and why), document management.

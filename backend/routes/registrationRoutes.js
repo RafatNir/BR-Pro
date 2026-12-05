@@ -1,7 +1,6 @@
 const express = require("express");
 
-const authMiddleware =
-require("../middleware/authMiddleware");
+const { authMiddleware } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -11,36 +10,15 @@ const {
   getRegistrationById,
   updateRegistration,
   deleteRegistration,
-} = require(
-  "../controllers/registrationController"
-);
+} = require("../controllers/registrationController");
 
-router.post(
-    "/",
-    authMiddleware,
-    createRegistration
-);
+// Every registration route requires a signed-in user.
+router.use(authMiddleware);
 
-router.get(
-    "/",
-    getRegistrations
-);
-
-router.get(
-    "/:id",
-    getRegistrationById
-);
-
-router.put(
-    "/:id",
-    authMiddleware,
-    updateRegistration
-);
-
-router.delete(
-    "/:id",
-    authMiddleware,
-    deleteRegistration
-);
+router.post("/", createRegistration);
+router.get("/", getRegistrations);
+router.get("/:id", getRegistrationById);
+router.put("/:id", updateRegistration);
+router.delete("/:id", deleteRegistration);
 
 module.exports = router;
