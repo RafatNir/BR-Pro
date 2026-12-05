@@ -151,3 +151,6 @@ vite.config.ts.timestamp-*
 # Keep the example env files in git
 !.env.example
 !**/.env.example
+
+frontend/cypress/videos/
+frontend/cypress/screenshots/

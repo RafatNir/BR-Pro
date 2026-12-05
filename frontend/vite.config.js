@@ -1,8 +1,6 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
-// In development, requests to /api are forwarded to the Express backend, so
-// the browser sees one origin and the app needs no extra setup.
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -10,5 +8,8 @@ export default defineConfig({
     proxy: {
       "/api": "http://localhost:3000",
     },
+  },
+  test: {
+    environment: "jsdom",
   },
 });
