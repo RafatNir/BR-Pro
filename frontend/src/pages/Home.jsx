@@ -28,6 +28,8 @@ export default function Home() {
           keep their business records in one secure place, and stay on top of
           their registration and compliance requirements.
         </p>
+        <p>BR Pro is deployed through an automated GitHub-based CI/CD workflow.</p>
+
         {!user && (
           <div className="button-row center">
             <Link to="/register" className="btn">
